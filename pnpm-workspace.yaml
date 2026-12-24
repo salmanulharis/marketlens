@@ -1,0 +1,6 @@
+packages:
+  - apps/*
+
+# Optional native file watcher; its prebuilt binary is enough.
+allowBuilds:
+  '@parcel/watcher': false

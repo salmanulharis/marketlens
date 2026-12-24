@@ -1,0 +1,23 @@
+{
+  "name": "marketlens",
+  "private": true,
+  "packageManager": "pnpm@11.20.0",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "dev": "pnpm --parallel --recursive dev",
+    "build": "pnpm --recursive build",
+    "lint": "pnpm --recursive lint",
+    "typecheck": "pnpm --recursive typecheck",
+    "test": "pnpm --recursive test",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "db:up": "docker compose up -d --wait db",
+    "db:migrate": "pnpm --filter api migrate up",
+    "db:rollback": "pnpm --filter api migrate down"
+  },
+  "devDependencies": {
+    "prettier": "3.10.3"
+  }
+}

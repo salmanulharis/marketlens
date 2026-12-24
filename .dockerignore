@@ -1,0 +1,10 @@
+.git
+**/node_modules
+**/dist
+**/.next
+**/__pycache__
+**/.venv
+**/*.tsbuildinfo
+.env
+.env.*
+docs

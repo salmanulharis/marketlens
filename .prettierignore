@@ -1,0 +1,6 @@
+pnpm-lock.yaml
+data/
+docs/
+*.md
+.next/
+dist/

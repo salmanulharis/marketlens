@@ -1,0 +1,69 @@
+name: marketlens
+
+# Local-only credentials; the database is published on this machine's loopback address only.
+x-database-url: &database-url postgresql://marketlens:marketlens@db:5432/marketlens
+
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_USER: marketlens
+      POSTGRES_PASSWORD: marketlens
+      POSTGRES_DB: marketlens
+    ports: ['127.0.0.1:5433:5432']
+    volumes: ['db-data:/var/lib/postgresql/data']
+    healthcheck:
+      # -h avoids a false "ready" from the temporary server used during first-time setup.
+      test: ['CMD', 'pg_isready', '-h', '127.0.0.1', '-U', 'marketlens']
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+  migrate:
+    build: { context: ., target: api }
+    command:
+      - node
+      - node_modules/node-pg-migrate/bin/node-pg-migrate.js
+      - --migrations-dir=migrations
+      - up
+    environment: { DATABASE_URL: *database-url }
+    depends_on:
+      db: { condition: service_healthy }
+
+  # Phase 3: remove the profile and make the API wait for this to complete.
+  import:
+    profiles: [import]
+    build: { context: ., dockerfile: importer/Dockerfile }
+    environment: { DATABASE_URL: *database-url }
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  api:
+    build: { context: ., target: api }
+    environment: { DATABASE_URL: *database-url, PORT: 3001 }
+    ports: ['127.0.0.1:3001:3001']
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+    healthcheck:
+      test:
+        [
+          'CMD',
+          'node',
+          '-e',
+          "fetch('http://127.0.0.1:3001/health').then(r => process.exit(r.ok ? 0 : 1), () => process.exit(1))",
+        ]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+
+  web:
+    build:
+      context: .
+      target: web
+      args: { API_URL: 'http://api:3001' }
+    ports: ['127.0.0.1:3000:3000']
+    depends_on:
+      api: { condition: service_healthy }
+
+volumes:
+  db-data:
