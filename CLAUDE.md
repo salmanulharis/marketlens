@@ -9,6 +9,7 @@ Take-home assignment: a watchlist app that turns sample end-of-day prices into a
 ## Constraints
 - Work in phases. Stop after each one for technical lead review.
 - Do not create or deploy hosted resources without Salmanul's explicit authorization.
+- Production deploys only through `.github/workflows/release.yml`, when a `vX.Y.Z` tag is pushed. Never deploy by hand or move a published tag.
 - Factual output only: no advice, targets, predictions or AI-written text.
 - No hard-coded results. Never apply flag rules to rounded values. A null fact never creates a flag.
 - Never substitute another date for missing data.

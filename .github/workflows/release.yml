@@ -1,0 +1,165 @@
+name: Release
+
+# The only way to deploy. Commits, branches, merges and pull requests never deploy.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+# One release at a time; a running release is never cancelled halfway.
+concurrency:
+  group: production-release
+  cancel-in-progress: false
+
+env:
+  API_URL: https://marketlens-api-chi.vercel.app
+  WEB_URL: https://marketlens-web-kappa.vercel.app
+
+jobs:
+  validate:
+    name: Validate tag
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    outputs:
+      sha: ${{ steps.tag.outputs.sha }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - name: Check the version format and that the commit is on main
+        id: tag
+        run: |
+          if ! [[ "$GITHUB_REF_NAME" =~ ^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$ ]]; then
+            echo "::error::$GITHUB_REF_NAME is not a version like v1.2.3"
+            exit 1
+          fi
+          sha=$(git rev-parse "refs/tags/$GITHUB_REF_NAME^{commit}")
+          if ! git merge-base --is-ancestor "$sha" origin/main; then
+            echo "::error::$sha is not part of main"
+            exit 1
+          fi
+          echo "sha=$sha" >> "$GITHUB_OUTPUT"
+
+  checks:
+    name: Code checks and tests
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    services:
+      # A throwaway database with the same address as local development.
+      postgres:
+        image: postgres:17-alpine
+        env:
+          POSTGRES_USER: marketlens
+          POSTGRES_PASSWORD: marketlens
+          POSTGRES_DB: marketlens
+        ports: ['5433:5432']
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U marketlens"
+          --health-interval 2s --health-timeout 3s --health-retries 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: '3.13'
+          cache: pip
+          cache-dependency-path: importer/pyproject.toml
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm format:check
+      - run: pnpm lint
+      - run: pnpm typecheck
+      - run: pnpm audit --prod
+      - run: pnpm test
+      - run: pnpm build
+      - name: Set up the importer
+        working-directory: importer
+        run: python -m venv .venv && .venv/bin/python -m pip install -e ".[dev]"
+      - name: Check and test the importer
+        working-directory: importer
+        run: |
+          .venv/bin/ruff check .
+          .venv/bin/ruff format --check .
+          .venv/bin/python -m pytest -q
+      - run: pnpm test:integration
+
+  browser:
+    name: Docker setup and browser tests
+    needs: validate
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+          cache: pnpm
+      - run: docker compose up --build -d --wait
+      - run: pnpm install --frozen-lockfile --filter web
+      - run: pnpm --filter web exec playwright install --with-deps chromium
+      - run: pnpm test:browser
+      - name: Show container logs
+        if: failure()
+        run: docker compose logs --tail 100
+
+  deploy:
+    name: Deploy to production
+    needs: [validate, checks, browser]
+    runs-on: ubuntu-24.04
+    timeout-minutes: 20
+    env:
+      RELEASE_SHA: ${{ needs.validate.outputs.sha }}
+      VERCEL_ORG_ID: ${{ secrets.VERCEL_ORG_ID }}
+      VERCEL_TELEMETRY_DISABLED: 1
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ needs.validate.outputs.sha }}
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6.1.1
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version-file: .nvmrc
+      - run: npm install --global vercel@69.10.0
+
+      - name: Build and deploy the API
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_API_PROJECT_ID }}
+        run: .github/scripts/deploy.sh "$API_URL"
+      - name: Check the API
+        run: |
+          curl --fail --silent --show-error --retry 5 --retry-all-errors --max-time 30 "$API_URL/health" |
+            jq --exit-status '.status == "ok"'
+
+      - name: Build and deploy the web app
+        env:
+          VERCEL_TOKEN: ${{ secrets.VERCEL_TOKEN }}
+          VERCEL_PROJECT_ID: ${{ secrets.VERCEL_WEB_PROJECT_ID }}
+        run: .github/scripts/deploy.sh "$WEB_URL"
+      - name: Smoke test the live site
+        run: .github/scripts/smoke-test.sh "$WEB_URL"
+
+      - name: Report
+        if: always()
+        run: |
+          {
+            echo "## $GITHUB_REF_NAME: ${{ job.status }}"
+            echo "- Commit: $RELEASE_SHA"
+            echo "- Web: $WEB_URL"
+            echo "- API: $API_URL"
+          } >> "$GITHUB_STEP_SUMMARY"

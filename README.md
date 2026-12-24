@@ -136,13 +136,50 @@ cd importer && .venv/bin/python -m pytest
 - The browser tests need `pnpm --filter web exec playwright install chromium` once. They change the watchlist and then restore it.
 - Other checks: `pnpm lint`, `pnpm typecheck`, `pnpm format:check`, `pnpm build`.
 
-## Deployment
+## Deployment and releases
 
 The web app and API are two Vercel projects built from this repository. The database is Neon PostgreSQL. The API and database are both in Singapore.
 
-- The API uses Neon's pooled connection. Migrations and imports are run by hand over the direct connection, so a deployment never changes data.
-- Credentials exist only as Vercel environment variables.
+- The API uses Neon's pooled connection. The connection string exists only as a Vercel environment variable, and the web app never receives it.
 - The hosted watchlist was filled once by hand through the API. Nothing refills it automatically.
+
+### Only a version tag deploys
+
+[release.yml](.github/workflows/release.yml) runs when a tag such as `v1.0.0` is pushed. Commits, branches, merges and pull requests never deploy, and Vercel's own Git deployments are switched off in each app's `vercel.json`.
+
+```
+tag v1.2.3 ──> validate tag ──> code checks and tests ──┐
+                            └─> Docker setup and browser tests ──┴─> deploy API ──> check health ──> deploy web ──> smoke test
+```
+
+Any failure stops the release. The tag must be a full version (`vMAJOR.MINOR.PATCH`) on a commit that is part of `main`. Tests use a throwaway database, never the production one.
+
+To release:
+
+```
+git switch main && git pull
+git tag -a v1.0.1 -m "MarketLens v1.0.1"
+git push origin v1.0.1
+gh run watch
+```
+
+Never move or reuse a published tag. If a release fails, fix the cause on `main` and push a new version.
+
+**Verify:** the workflow confirms that both public addresses serve the tagged commit, then checks the live pages and API without changing the watchlist. The run summary shows the result.
+
+**Roll back:** run `vercel rollback` for the affected project, or choose an earlier deployment in the Vercel dashboard. Then fix the problem and release a new version. A rollback does not change the database.
+
+**Repository secrets:** `VERCEL_TOKEN`, `VERCEL_ORG_ID`, `VERCEL_API_PROJECT_ID`, `VERCEL_WEB_PROJECT_ID`.
+
+### Production database
+
+Releases never migrate, import or reset anything. When the schema has to change:
+
+1. Add a new migration file. Never edit one that has already run.
+2. Make it work with the version that is live now, for example by adding a column before using it.
+3. Create a Neon branch as a backup.
+4. Run `pnpm db:migrate` with `DATABASE_URL` set to Neon's direct (unpooled) connection string.
+5. Push the release tag.
 
 ## Trade-offs and limitations
 
@@ -155,7 +192,7 @@ The web app and API are two Vercel projects built from this repository. The data
 
 ## With more time
 
-- Run the tests in GitHub Actions on every push.
+- Run the tests on every push too, not only for releases.
 - Keep a history of imports in the database, including skipped rows.
 - Generate the web app's types from the API.
 - Test in Safari and Firefox, and on real phones.

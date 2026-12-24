@@ -8,9 +8,9 @@ if (existsSync(envFile)) process.loadEnvFile(envFile);
 
 function apiUrl(): string {
   const url = process.env.API_URL;
-  if (url) return url.replace(/\/+$/, '');
-  if (process.env.VERCEL) throw new Error('API_URL must be set for hosted builds');
-  return 'http://localhost:3001';
+  if (!url && !process.env.VERCEL) return 'http://localhost:3001';
+  if (!url || !URL.canParse(url)) throw new Error('API_URL must be the address of the API');
+  return url.replace(/\/+$/, '');
 }
 
 const nextConfig: NextConfig = {
