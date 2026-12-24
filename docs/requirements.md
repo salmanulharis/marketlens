@@ -11,7 +11,7 @@ Approved interpretations of these rules are in [discovery.md](discovery.md), sec
 **Import job** (Python preferred)
 - [x] Load the sample CSV into PostgreSQL; a second run creates no duplicates
 - [x] Handle the bad rows and log what was skipped
-- [ ] Explain the bad-row choice in the README
+- [x] Explain the bad-row choice in the README
 
 **Brief engine**
 - [x] Runs for a given date (default: latest date in the data) for every watchlist stock
@@ -47,7 +47,7 @@ Approved interpretations of these rules are in [discovery.md](discovery.md), sec
 
 **Technical**
 - [x] One command starts database, API and web locally
-- [ ] Web on Vercel (free); API and database on any free host; sample data loaded; stays up through review
+- [x] Web on Vercel (free); API and database on any free host; sample data loaded; stays up through review
 - [x] Schema created by migrations
 - [x] Unit tests: calculations, every flag rule, not enough history, ordering
 - [x] No secrets in the repo; `.env.example` provided
@@ -57,7 +57,7 @@ Date picker (done); sector summary; rebuild endpoint with caching; GitHub Action
 
 ## Submission
 - [ ] CV, current and expected CTC, notice period
-- [ ] Live Vercel link and private GitHub repo link
+- [x] Live Vercel link and private GitHub repo link
 - [ ] README: setup, bad rows, key decisions, future improvements, time spent
 - [ ] Optional screen recording, up to 5 minutes
 

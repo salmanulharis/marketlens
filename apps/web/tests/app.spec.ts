@@ -14,10 +14,13 @@ async function getSymbols(request: APIRequestContext, path: string): Promise<str
 }
 
 async function setWatchlist(request: APIRequestContext, symbols: string[]): Promise<void> {
-  for (const symbol of await getSymbols(request, '/api/watchlist')) {
-    await request.delete(`/api/watchlist/${symbol}`);
-  }
-  for (const symbol of symbols) await request.post('/api/watchlist', { data: { symbol } });
+  const current = await getSymbols(request, '/api/watchlist');
+  const extra = current.filter((symbol) => !symbols.includes(symbol));
+  const missing = symbols.filter((symbol) => !current.includes(symbol));
+  await Promise.all([
+    ...extra.map((symbol) => request.delete(`/api/watchlist/${symbol}`)),
+    ...missing.map((symbol) => request.post('/api/watchlist', { data: { symbol } })),
+  ]);
 }
 
 async function expectNoOverflow(page: Page): Promise<void> {

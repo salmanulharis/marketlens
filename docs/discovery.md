@@ -141,7 +141,7 @@ Error shape: `{statusCode, code, message}`. Codes: `INVALID_SYMBOL`, `INVALID_DA
 
 ## 9. Deployment
 
-Two Vercel projects from one repo (`apps/web`, `apps/api`), both in Singapore (`sin1`) beside Neon `ap-southeast-1`; no Mumbai region was found for Neon. The API uses Neon's pooled URL with a small pool; migrations and imports run from a local machine over the direct URL.
+Two Vercel projects from one repo (`apps/web`, `apps/api`), with the API in Singapore (`sin1`, set in the Vercel project settings) beside Neon `ap-southeast-1`; no Mumbai region was found for Neon. The API uses Neon's pooled URL with a small pool; migrations and imports run from a local machine over the direct URL.
 
 | Risk | Handling |
 |---|---|
