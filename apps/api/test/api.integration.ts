@@ -200,7 +200,7 @@ describe('with the sample data', () => {
         ['CORALBANK', ok, '771.40', '0.40', '0.92', '811.70', '768.32', ''],
         ['GANGAPHARMA', ok, '816.95', '0.22', '1.19', '856.76', '793.81', ''],
         ['HORIZONAUTO', 'NOT_ENOUGH_HISTORY', '466.44', '0.05', null, null, null, ''],
-        ['EVERGREENFMCG', ok, '1827.50', '0.00', '1.11', '1903.64', '1825.12', ''],
+        ['EVERGREENFMCG', ok, '1827.50', '0.002', '1.11', '1903.64', '1825.12', ''],
       ]);
     });
 
@@ -213,6 +213,7 @@ describe('with the sample data', () => {
         sector: 'Capital Goods',
         status: 'OK',
         statusMessage: null,
+        tradingDays: 21,
         facts: {
           close: '1412.71',
           dayChangePercent: '3.20',
@@ -233,7 +234,7 @@ describe('with the sample data', () => {
       await watch('GANGAPHARMA', 'HORIZONAUTO');
       const { body } = await api().get('/brief?date=2026-12-04').expect(200);
       expect(body.cards).toMatchObject([
-        { symbol: 'HORIZONAUTO', statusMessage: 'Not enough history' },
+        { symbol: 'HORIZONAUTO', statusMessage: 'Not enough history', tradingDays: 6 },
         {
           symbol: 'GANGAPHARMA',
           status: 'NO_DATA',
@@ -245,10 +246,10 @@ describe('with the sample data', () => {
       ]);
     });
 
-    it('does not flag a move that only rounds to 2.00%', async () => {
+    it('shows a move just below 2% as 1.998%, without a flag', async () => {
       await watch('EVERGREENFMCG');
       const { body } = await api().get('/brief?date=2026-11-16').expect(200);
-      expect(body.cards[0]).toMatchObject({ facts: { dayChangePercent: '2.00' }, flags: [] });
+      expect(body.cards[0]).toMatchObject({ facts: { dayChangePercent: '1.998' }, flags: [] });
     });
 
     it.each(['2026-10-02', '2026-12-18', '1999-01-01'])('has no data for %s', (date) =>

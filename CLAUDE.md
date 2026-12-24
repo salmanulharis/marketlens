@@ -23,7 +23,7 @@ Take-home assignment: a watchlist app that turns sample end-of-day prices into a
 - `apps/api`: NestJS 11.
   - `src/brief/engine`: pure rules, no NestJS or SQL. Start at `build-cards.ts`.
   - `src/brief`: query, response format, controller. `src/watchlist`, `src/instruments`, `src/http` (validation, errors).
-- `apps/web`: Next.js 16, forwards `/api/*` to the API.
+- `apps/web`: Next.js 16, forwards `/api/*` to the API. `components/brief`, `components/watchlist`; `lib/api.ts` (client and types), `lib/use-load.ts` (loading and stale results). It only displays API results: no sorting or flag rules.
 
 ## Commands
 ```
@@ -43,6 +43,10 @@ python -m venv .venv
 
 # API tests against real PostgreSQL (needs the database and the importer's .venv)
 pnpm test:integration
+
+# Browser tests against the running Docker stack; the watchlist is restored afterwards
+pnpm --filter web exec playwright install chromium   # once
+pnpm test:browser
 ```
 Both database test suites create and drop their own temporary databases.
 TypeScript stays on 5.9: ts-jest does not support 7.

@@ -14,6 +14,8 @@ export interface TradingWindow {
   previous: TradingDay | null;
   /** The 20 trading days before the current one, or null if there are fewer. */
   lookback: TradingDay[] | null;
+  /** Including the current day; never more than 21. */
+  recordCount: number;
 }
 
 /** Returns null when the stock has no record on the date itself. */
@@ -30,6 +32,7 @@ export function selectWindow(records: TradingRecord[], date: string): TradingWin
     current: toTradingDay(current),
     previous: lookback[0] ?? null,
     lookback: lookback.length === LOOKBACK_DAYS ? lookback : null,
+    recordCount: lookback.length + 1,
   };
 }
 

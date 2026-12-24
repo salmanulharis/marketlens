@@ -38,6 +38,8 @@ export interface Card {
   name: string;
   sector: string;
   status: CardStatus;
+  /** Records available up to the brief date, counted to 21; null when there is no data. */
+  tradingDays: number | null;
   facts: Facts;
   flags: Flag[];
   sentence: string | null;

@@ -1,4 +1,6 @@
 import type { Decimal } from './engine/decimal';
+import { toDisplay } from './engine/display';
+import { LARGE_MOVE_PERCENT, NOTABLE_MOVE_PERCENT, VOLUME_SPIKE_RATIO } from './engine/flags';
 import type { Card, CardStatus, Flag } from './engine/types';
 
 export interface CardResponse {
@@ -8,7 +10,9 @@ export interface CardResponse {
   status: CardStatus;
   /** Text to show in place of the missing facts; null when nothing is missing. */
   statusMessage: string | null;
-  /** Rounded to 2 decimals for display. */
+  /** Trading days available up to the date, counted to 21; null when there is no data. */
+  tradingDays: number | null;
+  /** Rounded to 2 decimals, or more where 2 would be misleading (see toDisplay). */
   facts: Record<keyof Card['facts'], string | null>;
   flags: Flag[];
   sentence: string | null;
@@ -34,17 +38,15 @@ function toCardResponse({ facts, ...card }: Card): CardResponse {
     ...card,
     statusMessage: STATUS_MESSAGES[card.status],
     facts: {
-      close: toDisplay(facts.close),
-      dayChangePercent: toDisplay(facts.dayChangePercent),
-      volumeRatio: toDisplay(facts.volumeRatio),
-      high20: toDisplay(facts.high20),
-      low20: toDisplay(facts.low20),
+      close: format(facts.close),
+      dayChangePercent: format(facts.dayChangePercent, [NOTABLE_MOVE_PERCENT, LARGE_MOVE_PERCENT]),
+      volumeRatio: format(facts.volumeRatio, [VOLUME_SPIKE_RATIO]),
+      high20: format(facts.high20),
+      low20: format(facts.low20),
     },
   };
 }
 
-function toDisplay(value: Decimal | null): string | null {
-  if (!value) return null;
-  const text = value.toFixed(2);
-  return text === '-0.00' ? '0.00' : text;
+function format(value: Decimal | null, limits?: number[]): string | null {
+  return value && toDisplay(value, 2, limits);
 }

@@ -3,9 +3,9 @@ import { totalVolume } from './facts';
 import type { TradingDay, TradingWindow } from './trading-window';
 import type { Flag } from './types';
 
-const LARGE_MOVE_PERCENT = 5;
-const NOTABLE_MOVE_PERCENT = 2;
-const VOLUME_SPIKE_RATIO = 2;
+export const LARGE_MOVE_PERCENT = 5;
+export const NOTABLE_MOVE_PERCENT = 2;
+export const VOLUME_SPIKE_RATIO = 2;
 
 const LARGE_MOVE: Flag = { code: 'LARGE_MOVE', label: 'Large move', level: 'CRITICAL' };
 const NOTABLE_MOVE: Flag = { code: 'NOTABLE_MOVE', label: 'Notable move', level: 'CAUTION' };

@@ -116,8 +116,8 @@ describe('move flags', () => {
     // The real EVERGREENFMCG move on 16 Nov 2026.
     const closes = ['1000', '3000', ...Array<string>(18).fill('1886.97')];
     const result = card({ close: '1924.67', closes });
-    expect(result.facts.dayChangePercent?.toFixed(2)).toBe('2.00');
     expect(result.flags).toEqual([]);
+    expect(result.sentence).toContain('up 1.998%');
   });
 
   it('treats exactly 2% as a notable move for uneven prices', () => {
@@ -161,6 +161,7 @@ describe('limited data', () => {
   it('needs 21 records: 20 are not enough', () => {
     const result = card({ close: '150', volume: '9000', closes: WIDE_RANGE.slice(1) });
     expect(result.status).toBe('NOT_ENOUGH_HISTORY');
+    expect(result.tradingDays).toBe(20);
     expect(result.flags).toEqual([]);
     expect(result.facts.close?.toString()).toBe('150');
     expect(result.facts.dayChangePercent?.toString()).toBe('50');
@@ -264,6 +265,11 @@ describe('sentence', () => {
       'a tiny fall',
       { close: '99999.99', closes: previous('100000') },
       'ACME closed at ₹99,999.99, down less than 0.01%, on 1.0 times its 20-day average volume.',
+    ],
+    [
+      'volume just below a spike',
+      { close: '101', volume: '1960' },
+      'ACME closed at ₹101.00, up 1.00%, on 1.96 times its 20-day average volume.',
     ],
     [
       'very low volume',

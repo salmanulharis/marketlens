@@ -41,9 +41,9 @@ Approved interpretations of these rules are in [discovery.md](discovery.md), sec
 - [x] Input validation and clear errors (unknown symbol, date with no data)
 
 **Web** (Next.js + TypeScript)
-- [ ] Watchlist page: add and remove stocks
-- [ ] Brief page: one card per stock with facts, flags coloured by level, one sentence
-- [ ] "Data as of 17 Dec 2026"; works on a phone
+- [x] Watchlist page: add and remove stocks
+- [x] Brief page: one card per stock with facts, flags coloured by level, one sentence
+- [x] "Data as of 17 Dec 2026"; works on a phone
 
 **Technical**
 - [x] One command starts database, API and web locally
@@ -53,7 +53,7 @@ Approved interpretations of these rules are in [discovery.md](discovery.md), sec
 - [x] No secrets in the repo; `.env.example` provided
 
 ## Optional (one or two at most, after the core is tested)
-Date picker; sector summary; rebuild endpoint with caching; GitHub Actions tests; auto-deploy from main.
+Date picker (done); sector summary; rebuild endpoint with caching; GitHub Actions tests; auto-deploy from main.
 
 ## Submission
 - [ ] CV, current and expected CTC, notice period

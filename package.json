@@ -12,6 +12,7 @@
     "typecheck": "pnpm --recursive typecheck",
     "test": "pnpm --recursive test",
     "test:integration": "pnpm --filter api test:integration",
+    "test:browser": "pnpm --filter web test:browser",
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "db:up": "docker compose up -d --wait db",

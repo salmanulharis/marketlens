@@ -13,7 +13,16 @@ function buildCard({ symbol, name, sector, records }: Stock, date: string): Card
   const window = selectWindow(records, date);
   if (!window) {
     const status = 'NO_DATA';
-    return { symbol, name, sector, status, facts: NO_FACTS, flags: [], sentence: null };
+    return {
+      symbol,
+      name,
+      sector,
+      status,
+      tradingDays: null,
+      facts: NO_FACTS,
+      flags: [],
+      sentence: null,
+    };
   }
 
   const facts = calculateFacts(window);
@@ -22,6 +31,7 @@ function buildCard({ symbol, name, sector, records }: Stock, date: string): Card
     name,
     sector,
     status: window.lookback ? 'OK' : 'NOT_ENOUGH_HISTORY',
+    tradingDays: window.recordCount,
     facts,
     flags: findFlags(window),
     sentence: buildSentence(symbol, facts),

@@ -43,7 +43,7 @@ Coverage: six stocks have all 61 dates. GANGAPHARMA has 60 (2026-12-04 absent fr
 
 | Question | Decision |
 |---|---|
-| Rounding | Decimal.js on unrounded values; round for display only. Close and change 2 dp, sentence ratio 1 dp as in the assignment's example |
+| Rounding | Decimal.js on unrounded values; round for display only. Close and change 2 dp, sentence ratio 1 dp as in the assignment's example. More decimals are shown when rounding would reach a flag limit the value did not reach (1.96 stays 1.96, not 2.0) |
 | "Size of the day change" | Absolute value; ties break by symbol, A–Z |
 | Default date | Latest date across all data, not just the watchlist |
 | Date with no data for any stock | 404; never substitute another date |
@@ -71,7 +71,7 @@ From an independent throwaway script, all 8 stocks on the watchlist, in the expe
 | EVERGREENFMCG | 1827.50 | +0.0016 | 1.1080 | 1903.64 | 1825.12 | none |
 
 Other useful real cases:
-- EVERGREENFMCG 2026-11-16: +1.9979% displays as 2.00% but must **not** be flagged.
+- EVERGREENFMCG 2026-11-16: +1.9979% must **not** be flagged, and displays as 1.998%.
 - GANGAPHARMA 2026-12-04: no data for this date.
 - GANGAPHARMA 2026-12-17: its 20-record window starts 18 Nov; other stocks' start 19 Nov.
 - 2026-10-21 is the first date with 21 records for the fully covered stocks.
@@ -123,21 +123,21 @@ Error shape: `{statusCode, code, message}`. Codes: `INVALID_SYMBOL`, `INVALID_DA
 { "date": "2026-12-17",
   "cards": [{
     "symbol": "ALPHAENG", "name": "Alpha Engineering Ltd", "sector": "Capital Goods",
-    "status": "OK", "statusMessage": null,
+    "status": "OK", "statusMessage": null, "tradingDays": 21,
     "facts": { "close": "1412.71", "dayChangePercent": "3.20", "volumeRatio": "2.64",
                "high20": "1385.55", "low20": "1274.00" },
     "flags": [{ "code": "NOTABLE_MOVE", "label": "Notable move", "level": "CAUTION" }],
     "sentence": "ALPHAENG closed at ₹1,412.71, up 3.20%, on 2.6 times its 20-day average volume."
   }] }
 ```
-(Flags shortened.) `status` is `OK`, `NOT_ENOUGH_HISTORY` or `NO_DATA`; `statusMessage` holds the text to show ("Not enough history", "No data for this date"); facts are rounded to 2 decimals for display; for `NOT_ENOUGH_HISTORY` the three lookback facts are null; for `NO_DATA` every fact and the sentence are null.
+(Flags shortened.) `status` is `OK`, `NOT_ENOUGH_HISTORY` or `NO_DATA`; `statusMessage` holds the text to show ("Not enough history", "No data for this date"); `tradingDays` counts available records up to 21 (null for `NO_DATA`); facts are rounded to 2 decimals for display, with extra decimals where 2 would mislead (1.9979% is sent as `1.998`, and `0.00` always means no change at all); for `NOT_ENOUGH_HISTORY` the three lookback facts are null; for `NO_DATA` every fact and the sentence are null.
 
 ## 8. Tests
 
 - **Engine (Jest):** each fact; brief date excluded from the window; exactly 20 and 21 records; ±2%, ±5% and 2.0 ratio at, just below and just above; high/low equality; combined flags; every ordering level and tie; sentence up, down, unchanged and near zero; missing brief-date row; zero average volume.
 - **Importer (Pytest):** each rejection reason; bad row before and after its valid twin; identical and conflicting duplicates; bad header; the real file gives 441/3/1; second run changes nothing (real PostgreSQL).
 - **API (Supertest, real PostgreSQL):** each endpoint's success and error cases; the table in section 4 end to end.
-- **Web:** type-check, lint, build, and a manual pass at 375 px and desktop.
+- **Web (Playwright, real stack):** content and order match the API, five widths, accessibility scan, dates, empty, loading and error states, keyboard use, watchlist changes.
 
 ## 9. Deployment
 

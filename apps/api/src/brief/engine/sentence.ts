@@ -1,4 +1,6 @@
 import type { Decimal } from './decimal';
+import { toDisplay } from './display';
+import { LARGE_MOVE_PERCENT, NOTABLE_MOVE_PERCENT, VOLUME_SPIKE_RATIO } from './flags';
 import type { Facts } from './types';
 
 const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
@@ -19,12 +21,12 @@ function formatRupees(amount: Decimal): string {
 function describeChange(change: Decimal): string {
   if (change.isZero()) return 'unchanged from the previous close';
   const direction = change.isPositive() ? 'up' : 'down';
-  const size = change.abs().toFixed(2);
-  return size === '0.00' ? `${direction} less than 0.01%` : `${direction} ${size}%`;
+  if (change.abs().toFixed(2) === '0.00') return `${direction} less than 0.01%`;
+  return `${direction} ${toDisplay(change.abs(), 2, [NOTABLE_MOVE_PERCENT, LARGE_MOVE_PERCENT])}%`;
 }
 
 function describeVolume(ratio: Decimal): string {
-  const size = ratio.toFixed(1);
-  const times = size === '0.0' && !ratio.isZero() ? 'less than 0.1' : size;
+  const isTiny = !ratio.isZero() && ratio.toFixed(1) === '0.0';
+  const times = isTiny ? 'less than 0.1' : toDisplay(ratio, 1, [VOLUME_SPIKE_RATIO]);
   return `on ${times} times its 20-day average volume`;
 }
