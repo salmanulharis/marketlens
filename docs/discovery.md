@@ -35,7 +35,7 @@ Coverage: six stocks have all 61 dates. GANGAPHARMA has 60 (2026-12-04 absent fr
 4. Identical valid rows for one (symbol, date): keep one, log the rest.
 5. Conflicting valid rows for one (symbol, date): reject all of them. The file is unordered, so neither "first" nor "last" means "correct". (None in this file.)
 6. Conflicting name or sector for a symbol: abort. (None in this file.)
-7. Load in one transaction with an upsert on (symbol, trade_date). If the file has a different valid value for a stored row, the file wins; identical values are not rewritten. A second run of the same file reports 0 inserted, 0 updated.
+7. Load in one transaction. Only new rows are added. If a stored row differs from the file, **the stored row stays** and a `stored_price_kept` or `stored_instrument_kept` warning is logged, so market data never changes unnoticed. To correct stored data, fix it deliberately in the database.
 8. Never delete: rows missing from a later file stay, and a rejected or conflicting source row leaves any stored row unchanged. The importer never touches the watchlist.
 9. Log line number, key and reasons for every skipped row as structured logs, then a summary with the counts. Storing import history is a possible later improvement. Skipped rows still exit 0; file or database failures exit non-zero.
 
@@ -117,20 +117,20 @@ Three tables: `instruments`, `daily_prices`, `watchlist`. The source of truth, i
 | `GET /brief?date=` | 200 brief | 400 invalid date, 404 no data for the date |
 
 Symbols are trimmed and upper-cased. An empty watchlist returns 200 with `cards: []`.
-Error shape: `{statusCode, code, message}`, e.g. `NO_DATA_FOR_DATE`.
+Error shape: `{statusCode, code, message}`. Codes: `INVALID_SYMBOL`, `INVALID_DATE`, `UNKNOWN_SYMBOL`, `ALREADY_ON_WATCHLIST`, `NOT_ON_WATCHLIST`, `NO_DATA_FOR_DATE`, `NO_MARKET_DATA` (nothing imported yet). Other errors use the HTTP status name, e.g. `NOT_FOUND`. Every response is sent with `Cache-Control: no-store`.
 
 ```json
 { "date": "2026-12-17",
   "cards": [{
     "symbol": "ALPHAENG", "name": "Alpha Engineering Ltd", "sector": "Capital Goods",
-    "status": "OK", "tradingDays": 21,
+    "status": "OK", "statusMessage": null,
     "facts": { "close": "1412.71", "dayChangePercent": "3.20", "volumeRatio": "2.64",
                "high20": "1385.55", "low20": "1274.00" },
     "flags": [{ "code": "NOTABLE_MOVE", "label": "Notable move", "level": "CAUTION" }],
     "sentence": "ALPHAENG closed at ₹1,412.71, up 3.20%, on 2.6 times its 20-day average volume."
   }] }
 ```
-(Flags shortened.) `status` is `OK`, `NOT_ENOUGH_HISTORY` or `NO_DATA`; for `NOT_ENOUGH_HISTORY` the three lookback facts are null; for `NO_DATA` every fact and the sentence are null.
+(Flags shortened.) `status` is `OK`, `NOT_ENOUGH_HISTORY` or `NO_DATA`; `statusMessage` holds the text to show ("Not enough history", "No data for this date"); facts are rounded to 2 decimals for display; for `NOT_ENOUGH_HISTORY` the three lookback facts are null; for `NO_DATA` every fact and the sentence are null.
 
 ## 8. Tests
 

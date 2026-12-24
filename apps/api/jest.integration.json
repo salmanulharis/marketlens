@@ -1,0 +1,11 @@
+{
+  "testEnvironment": "node",
+  "rootDir": "test",
+  "testRegex": "\\.integration\\.ts$",
+  "testTimeout": 15000,
+  "transform": {
+    "^.+\\.ts$": "ts-jest"
+  },
+  "globalSetup": "<rootDir>/global-setup.ts",
+  "globalTeardown": "<rootDir>/global-teardown.ts"
+}

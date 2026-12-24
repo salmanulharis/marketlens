@@ -19,7 +19,11 @@ Take-home assignment: a watchlist app that turns sample end-of-day prices into a
 - No auth, Redis, queues, LLMs or extra features. Keep code small: the owner must be able to explain every line.
 
 ## Layout
-- `apps/api`: NestJS 11. `apps/web`: Next.js 16, forwards `/api/*` to the API. `importer`: Python 3.13.
+- `importer`: Python 3.13. `parse.py` (validate) -> `deduplicate.py` -> `load.py`.
+- `apps/api`: NestJS 11.
+  - `src/brief/engine`: pure rules, no NestJS or SQL. Start at `build-cards.ts`.
+  - `src/brief`: query, response format, controller. `src/watchlist`, `src/instruments`, `src/http` (validation, errors).
+- `apps/web`: Next.js 16, forwards `/api/*` to the API.
 
 ## Commands
 ```
@@ -29,5 +33,16 @@ pnpm db:up                     # PostgreSQL on port 5433
 pnpm db:migrate                # needs .env (copy .env.example) or DATABASE_URL
 pnpm dev                       # web on 3000, API on 3001
 pnpm lint && pnpm typecheck && pnpm test && pnpm build && pnpm format:check
+
+# Importer: set up once, then test (needs the database running)
+cd importer
+python -m venv .venv
+.venv/Scripts/pip install -e ".[dev]"      # .venv/bin/pip on macOS and Linux
+.venv/Scripts/python -m pytest
+.venv/Scripts/ruff check . && .venv/Scripts/ruff format --check .
+
+# API tests against real PostgreSQL (needs the database and the importer's .venv)
+pnpm test:integration
 ```
+Both database test suites create and drop their own temporary databases.
 TypeScript stays on 5.9: ts-jest does not support 7.

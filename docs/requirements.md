@@ -9,12 +9,13 @@ Approved interpretations of these rules are in [discovery.md](discovery.md), sec
 ## Must have
 
 **Import job** (Python preferred)
-- [ ] Load the sample CSV into PostgreSQL; a second run creates no duplicates
-- [ ] Handle the bad rows, log what was skipped, explain the choice in the README
+- [x] Load the sample CSV into PostgreSQL; a second run creates no duplicates
+- [x] Handle the bad rows and log what was skipped
+- [ ] Explain the bad-row choice in the README
 
 **Brief engine**
-- [ ] Runs for a given date (default: latest date in the data) for every watchlist stock
-- [ ] "Previous 20 days" = that stock's 20 trading days before the brief date, excluding it
+- [x] Runs for a given date (default: latest date in the data) for every watchlist stock
+- [x] "Previous 20 days" = that stock's 20 trading days before the brief date, excluding it
 
 | Fact | Calculation |
 |---|---|
@@ -31,13 +32,13 @@ Approved interpretations of these rules are in [discovery.md](discovery.md), sec
 | New 20-day high | Info | close > 20-day high |
 | New 20-day low | Info | close < 20-day low |
 
-- [ ] Fewer than 21 trading days up to the brief date: "Not enough history", no flags
-- [ ] Order: highest flag level (Critical, Caution, Info, none), then size of day change, largest first
-- [ ] Sentence from a code template using only calculated facts, e.g. "ALPHAENG closed at ₹1,412.71, up 3.20%, on 2.6 times its 20-day average volume."
+- [x] Fewer than 21 trading days up to the brief date: "Not enough history", no flags
+- [x] Order: highest flag level (Critical, Caution, Info, none), then size of day change, largest first
+- [x] Sentence from a code template using only calculated facts, e.g. "ALPHAENG closed at ₹1,412.71, up 3.20%, on 2.6 times its 20-day average volume."
 
 **API** (NestJS + TypeScript)
-- [ ] `GET /instruments`; `GET /watchlist`, `POST /watchlist`, `DELETE /watchlist/:symbol`; `GET /brief?date=YYYY-MM-DD`
-- [ ] Input validation and clear errors (unknown symbol, date with no data)
+- [x] `GET /instruments`; `GET /watchlist`, `POST /watchlist`, `DELETE /watchlist/:symbol`; `GET /brief?date=YYYY-MM-DD`
+- [x] Input validation and clear errors (unknown symbol, date with no data)
 
 **Web** (Next.js + TypeScript)
 - [ ] Watchlist page: add and remove stocks
@@ -45,10 +46,10 @@ Approved interpretations of these rules are in [discovery.md](discovery.md), sec
 - [ ] "Data as of 17 Dec 2026"; works on a phone
 
 **Technical**
-- [ ] One command starts database, API and web locally
+- [x] One command starts database, API and web locally
 - [ ] Web on Vercel (free); API and database on any free host; sample data loaded; stays up through review
 - [x] Schema created by migrations
-- [ ] Unit tests: calculations, every flag rule, not enough history, ordering
+- [x] Unit tests: calculations, every flag rule, not enough history, ordering
 - [x] No secrets in the repo; `.env.example` provided
 
 ## Optional (one or two at most, after the core is tested)

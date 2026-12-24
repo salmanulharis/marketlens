@@ -12,8 +12,7 @@
     "skipLibCheck": true,
     "sourceMap": true,
     "types": ["node", "jest"],
-    "outDir": "dist",
-    "rootDir": "src"
+    "outDir": "dist"
   },
-  "include": ["src"]
+  "include": ["src", "test"]
 }

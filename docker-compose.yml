@@ -30,9 +30,8 @@ services:
     depends_on:
       db: { condition: service_healthy }
 
-  # Phase 3: remove the profile and make the API wait for this to complete.
+  # Safe to run on every start: it only adds missing rows and never touches the watchlist.
   import:
-    profiles: [import]
     build: { context: ., dockerfile: importer/Dockerfile }
     environment: { DATABASE_URL: *database-url }
     depends_on:
@@ -43,7 +42,7 @@ services:
     environment: { DATABASE_URL: *database-url, PORT: 3001 }
     ports: ['127.0.0.1:3001:3001']
     depends_on:
-      migrate: { condition: service_completed_successfully }
+      import: { condition: service_completed_successfully }
     healthcheck:
       test:
         [
