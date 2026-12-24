@@ -197,6 +197,10 @@ Releases never migrate, import or reset anything. When the schema has to change:
 - Generate the web app's types from the API.
 - Test in Safari and Firefox, and on real phones.
 
+## Use of AI tools
+
+This assignment was completed with AI-assisted development. ChatGPT supported planning, architecture, design and technical review. Claude Code wrote most of the code, tests and documentation, and helped with deployment. I directed the work as product owner, gave the approvals at each phase and authorized the release.
+
 ## Time spent
 
-TO BE CONFIRMED BY SALMANUL
+About 2 hours of elapsed time on 24 Dec 2026, from the first project session to the first release. This covers planning, AI-assisted development, reviews, testing and deployment preparation. It is estimated from session timestamps and Git history, so it is not a count of hands-on hours and leaves out any work done outside those sessions.

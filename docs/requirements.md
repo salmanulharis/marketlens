@@ -58,7 +58,7 @@ Date picker (done); sector summary; rebuild endpoint with caching; GitHub Action
 ## Submission
 - [ ] CV, current and expected CTC, notice period
 - [x] Live Vercel link and private GitHub repo link
-- [ ] README: setup, bad rows, key decisions, future improvements, time spent
+- [x] README: setup, bad rows, key decisions, future improvements, time spent
 - [ ] Optional screen recording, up to 5 minutes
 
 The interview includes a live demo from import to brief, a code walkthrough and a live code change.
